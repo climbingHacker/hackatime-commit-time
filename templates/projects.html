@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/uplot/uPlot.min.css">
+    <script src="/uplot/uPlot.iife.min.js"></script>
+</head>
+
+<body>
+    <div id="chart"></div>
+    <script>
+
+        const labels = [
+            {% for project in projects %}
+            "{{project}}",
+            {% endfor %}];
+        const values = [
+            {% for time in times %}
+            {{time}},
+            {% endfor %}];
+        const x = labels.map((_, i) => i);
+
+        const opts = {
+            width: window.innerWidth,
+            height: window.innerHeight,
+
+            scales: {
+                x: {
+                    time: false,
+                    // Put the first and last bars fully inside the plot.
+                    range: () => [-0.5, labels.length - 0.5],
+                },
+            },
+
+            axes: [
+                {
+                    // Put one tick at each bar's center and show its category name.
+                    splits: () => labels.map((_, i) => i),
+                    values: (u, ticks) => ticks.map(i => labels[Math.round(i)] ?? ""),
+                },
+                {},
+            ],
+
+            series: [
+                {},
+                {
+                    label: "Time (h)",
+                    fill: "rgba(0, 162, 235, 0.65)",
+                    stroke: "rgb(0, 0, 255)",
+                    paths: uPlot.paths.bars({ size: [0.7, 80] }),
+                    points: { show: false },
+                },
+            ],
+            hooks: {
+                init: [
+                    (u) => {
+                        if (!u.over) {
+                            console.warn("No plot overlay; check that dom.over isn't disabled.");
+                            return;
+                        }
+
+                        u.over.addEventListener("click", (event) => {
+                            const rect = u.over.getBoundingClientRect();
+                            const plotX = event.clientX - rect.left;
+                            const index = u.posToIdx(plotX);
+
+                            console.log("Plot click", { plotX, index }); // diagnostic
+
+                            if (index < 0 || index >= labels.length) return;
+
+                            onBarClick(labels[index], u.data[1][index]);
+                        });
+                    },
+                ],
+            },
+        };
+
+        new uPlot(opts, [x, values], document.querySelector("#chart"));
+
+        function onBarClick(category, value) {
+            console.log("Bar:", category, value);
+            // Do your action here
+        }    </script>
+</body>
+
+</html>
