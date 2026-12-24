@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <link rel="stylesheet" href="/uplot/uPlot.min.css">
-    <script src="/uplot/uPlot.iife.min.js"></script>
+    <link rel="stylesheet" href="/static/uplot/uPlot.min.css">
+    <script src="/static/uplot/uPlot.iife.min.js"></script>
 </head>
 
 <body>
@@ -15,12 +15,12 @@
 
         const labels = [
             {% for project in projects %}
-            "{{project}}",
+        "{{project}}",
             {% endfor %}];
         const values = [
             {% for time in times %}
-            {{time}},
-            {% endfor %}];
+        {{time}},
+        {% endfor %}];
         const x = labels.map((_, i) => i);
 
         const opts = {
@@ -80,10 +80,30 @@
 
         new uPlot(opts, [x, values], document.querySelector("#chart"));
 
-        function onBarClick(category, value) {
-            console.log("Bar:", category, value);
-            // Do your action here
-        }    </script>
+        function onBarClick(project, value) {
+            console.log("Bar:", project, value);
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "/{{username}}/" + project;
+            form.style.display = 'none';
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = "username";
+            input.value = "{{username}}";
+            form.appendChild(input);
+            input.type = 'hidden';
+            input.name = "apikey";
+            input.value = "{{apikey}}";
+            form.appendChild(input);
+            input.type = 'hidden';
+            input.name = "project";
+            input.value = project;
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+
+
+        };    </script>
 </body>
 
 </html>
