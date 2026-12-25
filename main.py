@@ -4,12 +4,14 @@ import requests
 from pathlib import Path
 import os
 from flask import stream_with_context
+from git import Repo
+import shutil
 
 app = Flask(
     __name__,
     template_folder="./templates",
     static_folder="./",
-    static_url_path="",
+    static_url_path="/static/",
 )
 requests.get(
     "https://hackatime.hackclub.com/api/v1/my/heartbeats",
@@ -39,7 +41,42 @@ def getProjects(username: str):
     )
     return response.json()
 
+def getProject(username: str, project_name: str):
+    response = requests.get(
+        f"https://hackatime.hackclub.com/api/v1/users/{username}/project/{project_name}",
+        params={
+            "start": "",
+            "end": "",
+            "start_date": "",
+            "end_date": ""
+        }
+    )
+    return response.json()
 
+def getHeartbeats(apikey: str, start_time="", end_time=""):
+    response = requests.get(
+        "https://hackatime.hackclub.com/api/v1/my/heartbeats",
+        headers={
+        "Authorization": f"Bearer {apikey}"
+        },
+        params={
+            "start_time": start_time,
+            "end_time": end_time
+        }
+    )
+    return response.json()
+
+def getHeartbeatspan(username: str, project="", start_time="", end_time=""):
+    response = requests.get(
+        f"https://hackatime.hackclub.com/api/v1/users/{username}/heartbeats/spans",
+        params={
+            "start_date": start_time,
+            "end_date": end_time,
+            "project": project,
+            "filter_by_project": ""
+        }
+    )
+    return response.json()
 
 @app.route("/")
 def index():
@@ -65,7 +102,35 @@ def user(username):
                     projecturls.append(project['repo_url'])
                     projectnames.append(project['name'])
                     times.append(time)
-        return render_template('projects.html', projects=projectnames, times=times)
+        return render_template('projects.html', projects=projectnames, times=times, username=username, apikey=apikey)
+
+@app.route('/<username>/<project>', methods = ['GET', 'POST'])
+def project(username, project):
+    data = request.form
+    project = getProject(username, project)
+    heartbeats = getHeartbeats(data['apikey'], project['first_heartbeat'], project['last_heartbeat'])
+    heartbeatspan = getHeartbeatspan(username, project['name'], project['first_heartbeat'], project['last_heartbeat'])
+    repo_url = project['repo_url']
+    if os.path.exists('./tmp'):
+        shutil.rmtree('./tmp')
+    os.makedirs('./tmp')
+    repo = Repo.clone_from(repo_url, "./tmp")
+    commits = list(repo.iter_commits())
+    prev_commit = project['first_heartbeat']
+    committimes = []
+    
+    for commit in reversed(commits):
+        committime = {
+            'commit': commit.hexsha,
+            'time': 0
+        }
+        current_commit = commit.authored_datetime.isoformat()
+        heartbeatspans = getHeartbeatspan(username, project['name'], prev_commit, current_commit)
+        for heartbeat in heartbeatspans['spans']:
+            committime['time'] += heartbeat['duration']
+        prev_commit = current_commit
+        committimes.append(committime)
+    return committimes
 
 
 if __name__ == "__main__":
