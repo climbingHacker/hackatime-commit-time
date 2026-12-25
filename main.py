@@ -114,23 +114,44 @@ def project(username, project):
     if os.path.exists('./tmp'):
         shutil.rmtree('./tmp')
     os.makedirs('./tmp')
-    repo = Repo.clone_from(repo_url, "./tmp")
+    repo = Repo.clone_from(repo_url, "./tmp", bare=True, filter="tree:0",)
     commits = list(repo.iter_commits())
     prev_commit = project['first_heartbeat']
     committimes = []
-    
+    times = []
+    ids = []
+    msgs = []
     for commit in reversed(commits):
         committime = {
-            'commit': commit.hexsha,
+            'commit': commit.hexsha[:6],
             'time': 0
         }
+        
         current_commit = commit.authored_datetime.isoformat()
         heartbeatspans = getHeartbeatspan(username, project['name'], prev_commit, current_commit)
         for heartbeat in heartbeatspans['spans']:
-            committime['time'] += heartbeat['duration']
+            committime['time'] += heartbeat['duration'] / 3600
         prev_commit = current_commit
         committimes.append(committime)
-    return committimes
+        times.append(committime['time'])
+        ids.append(committime['commit'])
+        msg = commit.message
+        msg = "".join(msg.splitlines())
+        msg = msg.strip()
+        msgs.append(msg)
+
+    committime = {
+        'commit': "working",
+        'time': 0
+    }
+    heartbeatspans = getHeartbeatspan(username, project['name'], prev_commit, project['last_heartbeat'])
+    for heartbeat in heartbeatspans['spans']:
+        committime['time'] += heartbeat['duration'] / 3600
+    committimes.append(committime)
+    times.append(committime['time'])
+    ids.append(committime['commit'])
+    msgs.append("Time spend since last commit")
+    return render_template("project.html", project=project, commits=ids, msgs=msgs, times=times)
 
 
 if __name__ == "__main__":
