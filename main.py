@@ -86,7 +86,7 @@ def index():
 def user(username):
     if request.method == 'POST':
         data = request.form # a multidict containing POST data
-        apikey = data['apikey']
+        # apikey = data['apikey']
         username = data['username']
         projects = getProjects(username)
         projecturls = []
@@ -102,13 +102,13 @@ def user(username):
                     projecturls.append(project['repo_url'])
                     projectnames.append(project['name'])
                     times.append(time)
-        return render_template('projects.html', projects=projectnames, times=times, username=username, apikey=apikey)
+        return render_template('projects.html', projects=projectnames, times=times, username=username)
 
 @app.route('/<username>/<project>', methods = ['GET', 'POST'])
 def project(username, project):
     data = request.form
     project = getProject(username, project)
-    heartbeats = getHeartbeats(data['apikey'], project['first_heartbeat'], project['last_heartbeat'])
+    # heartbeats = getHeartbeats(data['apikey'], project['first_heartbeat'], project['last_heartbeat'])
     heartbeatspan = getHeartbeatspan(username, project['name'], project['first_heartbeat'], project['last_heartbeat'])
     repo_url = project['repo_url']
     if os.path.exists('./tmp'):
