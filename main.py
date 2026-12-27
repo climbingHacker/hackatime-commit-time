@@ -6,6 +6,9 @@ import os
 from flask import stream_with_context
 from git import Repo
 import shutil
+from memory_tempfile import MemoryTempfile
+import random
+import string
 
 app = Flask(
     __name__,
@@ -111,10 +114,10 @@ def project(username, project):
     # heartbeats = getHeartbeats(data['apikey'], project['first_heartbeat'], project['last_heartbeat'])
     heartbeatspan = getHeartbeatspan(username, project['name'], project['first_heartbeat'], project['last_heartbeat'])
     repo_url = project['repo_url']
-    if os.path.exists('./tmp'):
-        shutil.rmtree('./tmp')
-    os.makedirs('./tmp')
-    repo = Repo.clone_from(repo_url, "./tmp", bare=True, filter="tree:0",)
+    mt = MemoryTempfile()
+    tmpdir = mt.gettempdir() + "/" +  ''.join(random.choices(string.ascii_letters + string.digits, k=8))
+    os.makedirs(tmpdir) # dir is deleted at end of function
+    repo = Repo.clone_from(repo_url, tmpdir, bare=True, filter="tree:0",)
     commits = list(repo.iter_commits())
     prev_commit = project['first_heartbeat']
     committimes = []
@@ -151,6 +154,7 @@ def project(username, project):
     times.append(committime['time'])
     ids.append(committime['commit'])
     msgs.append("Time spend since last commit")
+    shutil.rmtree(tmpdir) # delete tmpdir
     return render_template("project.html", project=project, commits=ids, msgs=msgs, times=times)
 
 
