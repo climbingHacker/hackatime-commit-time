@@ -91,21 +91,21 @@ def user(username):
         data = request.form # a multidict containing POST data
         # apikey = data['apikey']
         username = data['username']
-        projects = getProjects(username)
-        projecturls = []
-        projectnames = []
-        times = []
-        for project in projects.get('projects'):
-            if project.get('repo_url'):
-                time = int(project['total_seconds']) / 3600
-                if project['repo_url'] in projecturls:
-                    i = projecturls.index(project['repo_url'])
-                    times[i] += time
-                else:
-                    projecturls.append(project['repo_url'])
-                    projectnames.append(project['name'])
-                    times.append(time)
-        return render_template('projects.html', projects=projectnames, times=times, username=username)
+    projects = getProjects(username)
+    projecturls = []
+    projectnames = []
+    times = []
+    for project in projects.get('projects'):
+        if project.get('repo_url'):
+            time = int(project['total_seconds']) / 3600
+            if project['repo_url'] in projecturls:
+                i = projecturls.index(project['repo_url'])
+                times[i] += time
+            else:
+                projecturls.append(project['repo_url'])
+                projectnames.append(project['name'])
+                times.append(time)
+    return render_template('projects.html', projects=projectnames, times=times, username=username)
 
 @app.route('/<username>/<project>', methods = ['GET', 'POST'])
 def project(username, project):
