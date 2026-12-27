@@ -75,8 +75,8 @@ def getHeartbeatspan(username: str, project="", start_time="", end_time=""):
         params={
             "start_date": start_time,
             "end_date": end_time,
-            "project": project,
-            "filter_by_project": ""
+            "project": "",
+            "filter_by_project": project
         }
     )
     return response.json()
@@ -112,8 +112,12 @@ def project(username, project):
     data = request.form
     project = getProject(username, project)
     # heartbeats = getHeartbeats(data['apikey'], project['first_heartbeat'], project['last_heartbeat'])
-    heartbeatspan = getHeartbeatspan(username, project['name'], project['first_heartbeat'], project['last_heartbeat'])
+    # heartbeatspan = getHeartbeatspan(username, project['name'], project['first_heartbeat'], project['last_heartbeat'])
     repo_url = project['repo_url']
+    projects = project['name']
+    for userproject in getProjects(username)['projects']:
+        if userproject['repo_url'] == repo_url:
+            projects = ''.join([projects, ',', userproject['name'] ])
     mt = MemoryTempfile()
     tmpdir = mt.gettempdir() + "/" +  ''.join(random.choices(string.ascii_letters + string.digits, k=8))
     os.makedirs(tmpdir) # dir is deleted at end of function
@@ -131,7 +135,7 @@ def project(username, project):
         }
         
         current_commit = commit.authored_datetime.isoformat()
-        heartbeatspans = getHeartbeatspan(username, project['name'], prev_commit, current_commit)
+        heartbeatspans = getHeartbeatspan(username, projects, prev_commit, current_commit)
         for heartbeat in heartbeatspans['spans']:
             committime['time'] += heartbeat['duration'] / 3600
         prev_commit = current_commit
