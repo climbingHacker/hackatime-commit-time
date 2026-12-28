@@ -9,6 +9,7 @@ import shutil
 from memory_tempfile import MemoryTempfile
 import random
 import string
+import threading
 
 app = Flask(
     __name__,
@@ -26,6 +27,7 @@ requests.get(
       "end_time": ""
     }
 )
+
 
 
 def getProjects(username: str):
@@ -109,6 +111,10 @@ def user(username):
 
 @app.route('/<username>/<project>', methods = ['GET', 'POST'])
 def project(username, project):
+    def getTime(currentCommit, previousCommit, n, times):
+        heartbeatspans = getHeartbeatspan(username, projects, prev_commit, current_commit)
+        for heartbeat in heartbeatspans['spans']:
+            times[n] += heartbeat['duration'] / 3600
     data = request.form
     project = getProject(username, project)
     # heartbeats = getHeartbeats(data['apikey'], project['first_heartbeat'], project['last_heartbeat'])
@@ -125,28 +131,31 @@ def project(username, project):
     commits = list(repo.iter_commits())
     prev_commit = project['first_heartbeat']
     committimes = []
-    times = []
-    ids = []
+    times = [0] * len(commits)  
+    ids = [""] * len(commits) 
     msgs = []
-    for commit in reversed(commits):
+    threads = []
+    for n in range(len(commits)):
+    #for commit in reversed(commits):
+        commit = commits[-(n + 1)]
         committime = {
             'commit': commit.hexsha[:6],
             'time': 0
         }
         
         current_commit = commit.authored_datetime.isoformat()
-        heartbeatspans = getHeartbeatspan(username, projects, prev_commit, current_commit)
-        for heartbeat in heartbeatspans['spans']:
-            committime['time'] += heartbeat['duration'] / 3600
+        thread = threading.Thread(target=getTime, args=(current_commit, prev_commit, n, times))
+        thread.start()
+        threads.append(thread)
+        ids[n] = (committime['commit'])
         prev_commit = current_commit
-        committimes.append(committime)
-        times.append(committime['time'])
-        ids.append(committime['commit'])
+        # committimes.append(committime)
         msg = commit.message
         msg = "".join(msg.splitlines())
         msg = msg.strip()
         msgs.append(msg)
-
+    for thread in threads:
+        thread.join()
     committime = {
         'commit': "working",
         'time': 0
@@ -154,7 +163,7 @@ def project(username, project):
     heartbeatspans = getHeartbeatspan(username, project['name'], prev_commit, project['last_heartbeat'])
     for heartbeat in heartbeatspans['spans']:
         committime['time'] += heartbeat['duration'] / 3600
-    committimes.append(committime)
+    # committimes.append(committime)
     times.append(committime['time'])
     ids.append(committime['commit'])
     msgs.append("Time spend since last commit")
@@ -163,4 +172,4 @@ def project(username, project):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
+    app.run(host="0.0.0.0", port=5000, debug=True)
