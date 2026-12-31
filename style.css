@@ -1,0 +1,17 @@
+body {
+    margin: 0;
+}
+
+.chart-scroll-container {
+    display: flex;
+    overflow-x: auto;
+    width: 100%;
+}
+
+.sticky-y-axis {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background: #ffffff;
+    flex-shrink: 0;
+}

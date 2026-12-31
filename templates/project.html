@@ -7,10 +7,15 @@
     <title>Document</title>
     <link rel="stylesheet" href="/static/uplot/uPlot.min.css">
     <script src="/static/uplot/uPlot.iife.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+
 </head>
 
 <body>
-    <div id="chart"></div>
+    <div class="chart-scroll-container">
+        <div id="y-axis-chart" class="sticky-y-axis"></div>
+        <div id="chart"></div>
+    </div>
     <script>
 
         const labels = [
@@ -27,61 +32,114 @@
         {% endfor %}];
         const x = labels.map((_, i) => i);
 
-        const opts = {
-            width: window.innerWidth/14*values.length,
-            height: window.innerHeight,
+    const maxVal = Math.max(...values, 0);
 
-            scales: {
-                x: {
-                    time: false,
-                    // Put the first and last bars fully inside the plot.
-                    range: () => [-0.5, labels.length - 0.5],
-                },
+    const sharedScales = {
+        x: {
+            time: false,
+            range: () => [-0.5, labels.length - 0.5],
+        },
+        y: {
+            range: (u, min, max) => uPlot.rangeNum(0, maxVal, 0.1, true),
+        },
+    };
+
+    const sharedXAxis = {
+        splits: () => labels.map((_, i) => i),
+        values: (u, ticks) => ticks.map(i => labels[Math.round(i)] ?? ""),
+    };
+
+    const CHART_HEIGHT = window.innerHeight;
+    const Y_AXIS_WIDTH = 50;
+
+    const yAxisOpts = {
+        width: Y_AXIS_WIDTH,
+        height: CHART_HEIGHT,
+        padding: [16, 16, 0, 0],
+        scales: sharedScales,
+        cursor: { show: false },
+        legend: { show: false },
+        series: [
+            {},
+            {
+                show: true,
+                stroke: "transparent", 
+                fill: "transparent",
+                paths: uPlot.paths.bars({ size: [0.7, 80] }),
+                points: { show: false },
+            }
+        ],
+        axes: [
+            {
+                ...sharedXAxis,
+                stroke: "transparent",
+                ticks: { show: false },
+                grid: { show: false },
             },
+            {
+                //size: Y_AXIS_WIDTH,
+                size: Y_AXIS_WIDTH,
+                space: 40,
+                grid: { show: false },
+            }
+        ]
+    };
 
-            axes: [
-                {
-                    // Put one tick at each bar's center and show its category name.
-                    splits: () => labels.map((_, i) => i),
-                    values: (u, ticks) => ticks.map(i => labels[Math.round(i)] ?? ""),
-                },
-                {},
-            ],
+        const opts = {
+                width: window.innerWidth / 14 * values.length,
+                height: CHART_HEIGHT,
+                padding: [16, 16, 0, 0],
+                legend: { show: false },
+                scales: sharedScales,
 
-            series: [
-                {},
-                {
-                    label: "Time (h)",
-                    fill: "rgba(0, 162, 235, 0.65)",
-                    stroke: "rgb(0, 0, 255)",
-                    paths: uPlot.paths.bars({ size: [0.7, 80] }),
-                    points: { show: false },
-                },
-            ],
-            hooks: {
-                init: [
-                    (u) => {
-                        if (!u.over) {
-                            console.warn("No plot overlay; check that dom.over isn't disabled.");
-                            return;
-                        }
+                axes: [
+                    sharedXAxis,
+                    {
+                        show: true,
+                        size: 0,
+                        space: 40,
+                        stroke: "transparent",
+                        ticks: { show: false },
+                        grid: { show: true },
 
-                        u.over.addEventListener("click", (event) => {
-                            const rect = u.over.getBoundingClientRect();
-                            const plotX = event.clientX - rect.left;
-                            const index = u.posToIdx(plotX);
-
-                            console.log("Plot click", { plotX, index }); // diagnostic
-
-                            if (index < 0 || index >= labels.length) return;
-
-                            onBarClick(labels[index], u.data[1][index]);
-                        });
+                        
                     },
                 ],
-            },
-        };
 
+                series: [
+                    {},
+                    {
+                        label: "Time (h)",
+                        fill: "rgba(0, 162, 235, 0.65)",
+                        stroke: "rgb(0, 0, 255)",
+                        paths: uPlot.paths.bars({ size: [0.7, 80] }),
+                        points: { show: false },
+                    },
+                ],
+                hooks: {
+                    init: [
+                        (u) => {
+                            if (!u.over) {
+                                console.warn("No plot overlay; check that dom.over isn't disabled.");
+                                return;
+                            }
+
+                            u.over.addEventListener("click", (event) => {
+                                const rect = u.over.getBoundingClientRect();
+                                const plotX = event.clientX - rect.left;
+                                const index = u.posToIdx(plotX);
+
+                                console.log("Plot click", { plotX, index }); // diagnostic
+
+                                if (index < 0 || index >= labels.length) return;
+
+                                onBarClick(labels[index], u.data[1][index]);
+                            });
+                        },
+                    ],
+                },
+            };
+        const yChart = new uPlot(yAxisOpts, [x, values], document.getElementById("y-axis-chart"));
         new uPlot(opts, [x, values], document.querySelector("#chart"));
 
         function onBarClick(project, value) {
