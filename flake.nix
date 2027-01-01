@@ -13,10 +13,11 @@
       pythonEnv = with pkgs; [
         (python314.withPackages (
           ps: with ps; [
-            mysql-connector-python
             flask
-            python-gnupg
             requests
+            gitpython
+            memory-tempfile
+            snakeviz
           ]
         ))
         ffmpeg
