@@ -1,11 +1,13 @@
 body {
     margin: 0;
+    overflow-y: hidden;
+    overflow-x: auto;
 }
 
 .chart-scroll-container {
     display: flex;
-    overflow-x: auto;
-    width: 100%;
+    
+    width: fit-content;
 }
 
 .sticky-y-axis {
