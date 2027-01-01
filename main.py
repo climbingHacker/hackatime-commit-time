@@ -14,7 +14,7 @@ import threading
 app = Flask(
     __name__,
     template_folder="./templates",
-    static_folder="./",
+    static_folder="./static/",
     static_url_path="/static/",
 )
 
@@ -73,7 +73,7 @@ def getHeartbeatspan(username: str, project="", start_time="", end_time=""):
 
 @app.route("/")
 def index():
-    return send_file(os.path.join("index.html"))
+    return send_file(os.path.join("static/index.html"))
 
 @app.route('/<username>/projects', methods = ['GET', 'POST'])
 def user(username):
