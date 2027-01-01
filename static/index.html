@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hackatime Project git commit time</title>
     <script>
-        function redirect() {
+        function redirect(event) {
+            event.preventDefault();
             usernamefield = document.getElementById("username");
             username = usernamefield.value;
             if (username === "") {
@@ -48,10 +49,10 @@
     </style>
 </head>
 <body>
-    <form onsubmit="redirect()">
+    <form onsubmit="redirect(event)">
         <label id="usernamelbl" for="username">Hackatime username: </label><br>
         <input name="username" id="username" type="text"><br>
-        <input id="submitbtn" type="button" onclick="redirect()" value="Get Projects">
+        <input id="submitbtn" type="button" value="Get Projects">
     </form>
 </body>
 </html>
