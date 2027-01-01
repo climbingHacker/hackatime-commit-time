@@ -1,12 +1,10 @@
 # Hackatime Commit Visualizer
 
-A simple tool to show time spent per commit on hackatime linked Repos.
-
-A small Flask app that compares Hackatime project activity with a Git repository’s commit history. It fetches project information from the Hackatime API, clones the project repository, and calculates tracked time between commits.
+A simple tool to show time spent per commit on hackatime linked Repos. It fetches project information from the Hackatime API, clones the project repository, and calculates tracked time between commits.
 
 ## How it works
 
-Enter a Hackatime username to view projects with repository URLs. Select a project to see its commits, and the Hackatime time associated with each interval, including time since the most recent commit.
+Enter a Hackatime username to view projects with repository URLs. Select a project to see its commits and the Hackatime time associated with each interval, including time since the most recent commit.
 
 The app uses Hackatime’s API and Git commit timestamps. It requieres your hackatime-profile and linked git repositories to be public.
 
