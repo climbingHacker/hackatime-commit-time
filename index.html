@@ -4,14 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hackatime Project git commit time</title>
+    <script>
+        function redirect() {
+            usernamefield = document.getElementById("username");
+            username = usernamefield.value;
+            window.location.href = "/" + username + "/projects";
+        }
+    </script>
 </head>
 <body>
-    <form action="/username/projects" method="post">
+    <form action="/username/projects">
         <label for="username">username: </label>
         <input name="username" id="username" type="text"><br>
-        <!-- <label for="apikey">API Key: </label>
-        <input name="apikey" id="apikey" type="text"> -->
-        <input type="submit" value="Get Projects">
+        <input id="submitbtn" type="button" onclick="redirect()" value="Get Projects">
     </form>
 </body>
 </html>
