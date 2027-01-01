@@ -8,13 +8,48 @@
         function redirect() {
             usernamefield = document.getElementById("username");
             username = usernamefield.value;
+            if (username === "") {
+                username = "climbingHacker"
+            }
             window.location.href = "/" + username + "/projects";
         }
     </script>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: black;
+            color: white;
+        }
+        #usernamelbl {
+            font-size: normal;
+        }
+        #username {
+            font-size: larger;
+            background-color: #2aff23;
+            border: 2px solid white;
+            border-radius: 10px;
+            cursor: text;
+        }
+        #username:focus {
+            outline: 2px solid #f23;
+        }
+        #submitbtn {
+            background-color: greenyellow;
+            border: none;
+            margin-top: 10px;
+            padding: 5px;
+            font-size: larger;
+            border-radius: 3px;
+        }
+    </style>
 </head>
 <body>
-    <form action="/username/projects">
-        <label for="username">username: </label>
+    <form  action="/username/projects">
+        <label id="usernamelbl" for="username">Hackatime username: </label><br>
         <input name="username" id="username" type="text"><br>
         <input id="submitbtn" type="button" onclick="redirect()" value="Get Projects">
     </form>
