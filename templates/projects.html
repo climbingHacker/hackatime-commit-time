@@ -18,16 +18,11 @@
 
     <script>
 
-        const labels = [
-            {% for project in projects %}
-        "{{project}}",
-            {% endfor %}];
-        const values = [
-            {% for time in times %}
-        {{ time }},
-        {% endfor %}];
-        const x = labels.map((_, i) => i);
+        const labels = {{ projects | tojson }};
+        const values = {{ times | tojson }};
 
+        const x = labels.map((_, i) => i);
+        const times = {{ times | tojson }};
 
 
     const maxVal = Math.max(...values, 0);
@@ -47,7 +42,7 @@
         values: (u, ticks) => ticks.map(i => labels[Math.round(i)] ?? ""),
     };
 
-    const CHART_HEIGHT = window.innerHeight;
+    const CHART_HEIGHT = window.innerHeight * 0.97;
     const Y_AXIS_WIDTH = 50;
 
     const yAxisOpts = {
@@ -84,10 +79,12 @@
     };
 
         const opts = {
-                width: window.innerWidth / 14 * values.length,
+                title: "{{username}}s projects",
+                width: window.innerWidth / 12 * values.length,
                 height: CHART_HEIGHT,
                 padding: [16, 16, 0, 0],
                 legend: { show: false },
+                tooltip: {show: true, useValues: true, gap: 12},
                 scales: sharedScales,
 
                 axes: [
@@ -108,6 +105,12 @@
                     {},
                     {
                         label: "Time (h)",
+                        values: (_u, _seriesIdx, idx) => {
+                            const time = times[idx ?? 0];
+                            return {
+                                "": time == null ? null : time.toFixed(2),
+                            };
+                        },
                         fill: "rgba(0, 162, 235, 0.65)",
                         stroke: "rgb(0, 0, 255)",
                         paths: uPlot.paths.bars({ size: [0.7, 80] }),
