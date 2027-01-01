@@ -17,18 +17,6 @@ app = Flask(
     static_folder="./",
     static_url_path="/static/",
 )
-requests.get(
-    "https://hackatime.hackclub.com/api/v1/my/heartbeats",
-    headers={
-      "Authorization": "Bearer YOUR_SECRET_TOKEN"
-    },
-    params={
-      "start_time": "",
-      "end_time": ""
-    }
-)
-
-
 
 def getProjects(username: str):
     response = requests.get(
@@ -168,7 +156,7 @@ def project(username, project):
     ids.append(committime['commit'])
     msgs.append("Time spend since last commit")
     shutil.rmtree(tmpdir) # delete tmpdir
-    return render_template("project.html", project=project, commits=ids, msgs=msgs, times=times)
+    return render_template("project.html", project=project['name'], commits=ids, msgs=msgs, times=times, username=username)
 
 
 if __name__ == "__main__":
