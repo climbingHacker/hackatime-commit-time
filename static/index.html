@@ -48,9 +48,9 @@
     </style>
 </head>
 <body>
-    <form  action="/username/projects">
+    <form>
         <label id="usernamelbl" for="username">Hackatime username: </label><br>
-        <input name="username" id="username" type="text"><br>
+        <input name="username" id="username" type="text" onsubmit="redirect()"><br>
         <input id="submitbtn" type="button" onclick="redirect()" value="Get Projects">
     </form>
 </body>
